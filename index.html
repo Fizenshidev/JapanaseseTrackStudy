@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kanji & Kotoba Goal Tracker</title>
+  <link rel="manifest" href="src/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/styles/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">⿻</div>
+        <div>
+          <h1>Kanji & Kotoba Goal Tracker</h1>
+          <p>30 items / day · 1700 total · 3 months</p>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <button class="nav-btn active" data-section="dashboard">Dashboard</button>
+        <button class="nav-btn" data-section="study">Study Log</button>
+        <button class="nav-btn" data-section="calendar">Calendar</button>
+        <button class="nav-btn" data-section="notes">Notes</button>
+        <button class="nav-btn" data-section="grammar">Grammar</button>
+        <button class="nav-btn" data-section="kana">Kana Quiz</button>
+      </nav>
+      <div class="sidebar-card">
+        <h2>Daily focus</h2>
+        <p>Keep a steady rhythm with 30 new kanji/kotoba every day.</p>
+      </div>
+      <div class="sidebar-actions">
+        <button id="themeToggle" class="soft-btn">Toggle Theme</button>
+        <button id="exportJson" class="soft-btn">Export JSON</button>
+        <button id="exportCsv" class="soft-btn">Export CSV</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <span class="pill">Offline Friendly</span>
+          <span class="pill muted">Local IndexedDB</span>
+        </div>
+        <div class="motivation" id="motivationText">Build your streak with calm focus.</div>
+      </header>
+
+      <section class="hero-cards">
+        <article class="card stat-card">
+          <h3>Current progress</h3>
+          <strong id="progressPercent">0%</strong>
+          <p id="progressSummary">0 / 1700 items completed.</p>
+        </article>
+        <article class="card stat-card accent">
+          <h3>Daily achievement</h3>
+          <strong id="dailyCount">0 / 30</strong>
+          <p id="dailyStatus">Today's target not reached yet.</p>
+        </article>
+        <article class="card stat-card">
+          <h3>Streak</h3>
+          <strong id="currentStreak">0 days</strong>
+          <p id="longestStreak">Longest: 0 days</p>
+        </article>
+      </section>
+
+      <section class="info-grid" id="dashboard">
+        <div class="card wide-card">
+          <div class="card-header">
+            <div>
+              <h2>Daily tracker</h2>
+              <p>Add kanji or kotoba as you learn them.</p>
+            </div>
+            <div class="tag">Goal 30 items</div>
+          </div>
+
+          <form id="itemForm" class="item-form">
+            <div class="input-grid">
+              <label>
+                Type
+                <select id="itemType">
+                  <option value="kanji">Kanji</option>
+                  <option value="vocab">Kotoba</option>
+                </select>
+              </label>
+              <label>
+                Character / Word
+                <input id="itemText" placeholder="学 / ことば" required />
+              </label>
+              <label>
+                Meaning / Reading
+                <input id="itemMeaning" placeholder="meaning / reading" />
+              </label>
+            </div>
+            <div class="form-meta">
+              <label class="checkbox-label">
+                <input id="itemFavorite" type="checkbox" /> Favorite
+              </label>
+              <label class="checkbox-label">
+                <input id="itemDifficult" type="checkbox" /> Difficult
+              </label>
+              <button type="submit" class="primary-btn">Add item</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card metric-card">
+          <h2>Goal forecast</h2>
+          <ul class="metric-list">
+            <li><strong id="totalLearned">0</strong> learned</li>
+            <li><strong id="remainingTarget">1700</strong> remaining</li>
+            <li><strong id="averageDaily">0</strong> / day</li>
+            <li><strong id="estimatedFinish">-</strong> predicted</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="panel" id="study">
+        <div class="panel-header">
+          <h2>Study log</h2>
+          <div class="search-filter">
+            <input id="searchBox" type="search" placeholder="Search kanji or kotoba" />
+            <select id="filterStatus">
+              <option value="all">All</option>
+              <option value="learned">Learned</option>
+              <option value="review">Review</option>
+            </select>
+            <select id="filterTag">
+              <option value="all">All tags</option>
+              <option value="favorite">Favorite</option>
+              <option value="difficult">Difficult</option>
+            </select>
+          </div>
+        </div>
+        <div id="itemList" class="item-list"></div>
+      </section>
+
+      <section class="panel calendar-panel" id="calendar">
+        <div class="panel-header">
+          <h2>Study calendar</h2>
+          <p>Monthly progress and streak heatmap.</p>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </section>
+
+      <section class="panel stats-panel">
+        <div class="panel-header">
+          <h2>Statistics</h2>
+          <p>Daily, weekly and monthly progress at a glance.</p>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-block">
+            <h3>Total Kanji</h3>
+            <span id="statKanji">0</span>
+          </article>
+          <article class="stat-block">
+            <h3>Total Kotoba</h3>
+            <span id="statVocab">0</span>
+          </article>
+          <article class="stat-block">
+            <h3>Weekly total</h3>
+            <span id="statWeekly">0</span>
+          </article>
+          <article class="stat-block">
+            <h3>Monthly total</h3>
+            <span id="statMonthly">0</span>
+          </article>
+          <article class="stat-block">
+            <h3>Remaining days</h3>
+            <span id="statDays">57</span>
+          </article>
+          <article class="stat-block">
+            <h3>Progress pace</h3>
+            <span id="statPace">—</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel notes-panel" id="notes">
+        <div class="panel-header">
+          <h2>Keep notes</h2>
+          <p>Sticky note style memo area for reflections.</p>
+        </div>
+        <form id="noteForm" class="note-form">
+          <textarea id="noteContent" rows="4" placeholder="Write a quick study memo or reflection..."></textarea>
+          <div class="note-actions">
+            <label class="checkbox-label">
+              <input id="noteReflection" type="checkbox" /> Reflection
+            </label>
+            <button class="primary-btn">Save note</button>
+          </div>
+        </form>
+        <div id="noteList" class="note-grid"></div>
+      </section>
+
+      <section class="panel grammar-panel" id="grammar">
+        <div class="panel-header">
+          <h2>Grammar reference</h2>
+          <p>Minna no Nihongo bab 1-50 dengan pola bunpou dan contoh kalimat.</p>
+        </div>
+        <div class="search-filter">
+          <input id="grammarSearch" type="search" placeholder="Cari bunpou bab..." />
+        </div>
+        <div id="grammarList" class="grammar-list"></div>
+      </section>
+
+      <section class="panel kana-panel" id="kana">
+        <div class="panel-header">
+          <h2>Kuis Hiragana & Katakana</h2>
+          <p>Latihan lengkap: gojuon, dakuon, handakuon, youon, sokuon.</p>
+        </div>
+        <div class="quiz-controls">
+          <label>
+            Script
+            <select id="kanaScript">
+              <option value="hiragana">Hiragana</option>
+              <option value="katakana">Katakana</option>
+            </select>
+          </label>
+          <label>
+            Kategori
+            <select id="kanaCategory">
+              <option value="all">Semua</option>
+              <option value="gojuon">Gojuon</option>
+              <option value="dakuon">Dakuon</option>
+              <option value="handakuon">Handakuon</option>
+              <option value="youon">Youon</option>
+              <option value="sokuon">Sokuon</option>
+            </select>
+          </label>
+          <label>
+            Jumlah soal
+            <input id="kanaCount" type="number" min="1" max="200" value="20" />
+          </label>
+          <button id="startKanaQuiz" class="primary-btn">Mulai Kuis</button>
+        </div>
+
+        <div id="kanaQuizArea" class="quiz-area" hidden>
+          <div class="quiz-header">
+            <strong id="kanaScore">Skor: 0 / 0</strong>
+            <small id="kanaProgress">Soal 0 / 0</small>
+          </div>
+          <div class="quiz-card">
+            <div id="kanaPrompt" class="kana-prompt">あ</div>
+            <form id="kanaAnswerForm" class="kana-answer-form">
+              <input id="kanaAnswer" placeholder="Ketik romaji (contoh: a, shi, kya)" autocomplete="off" />
+              <button class="primary-btn">Periksa</button>
+            </form>
+            <div id="kanaFeedback" class="kana-feedback"></div>
+            <div class="quiz-actions">
+              <button id="kanaNext" class="soft-btn">Lewati / Next</button>
+              <button id="kanaEnd" class="soft-btn">Akhiri</button>
+            </div>
+          </div>
+          <div id="kanaReview" class="quiz-review"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
